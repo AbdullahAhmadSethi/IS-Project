@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard — SafeVoice{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="color: var(--sv-navy);">Administrator Dashboard</h3>
+    <p class="text-muted mb-0">Manage committee accounts, case assignments, security events, and audit integrity.</p>
+  </div>
+  <a href="{% url 'admin_audit_verify' %}" class="btn btn-sv-primary">Verify Audit Log Integrity</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="sv-card p-3">
+      <div class="small text-muted">Total Complaints</div>
+      <div class="fs-3 fw-bold" style="color: var(--sv-navy);">{{ total_complaints }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sv-card p-3">
+      <div class="small text-muted">Chained Audit Events</div>
+      <div class="fs-3 fw-bold" style="color: var(--sv-teal);">{{ total_audit_events }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sv-card p-3">
+      <div class="small text-muted">Security Events Logged</div>
+      <div class="fs-3 fw-bold text-warning">{{ total_security_events }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Complaints & Assignment -->
+<div class="sv-card mb-4">
+  <div class="sv-card-header">All Complaints &amp; Case Assignments (Metadata Only)</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Case Ref</th>
+          <th>Category</th>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Assigned To</th>
+          <th>Assign Member</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td class="font-monospace fw-semibold">
+            <a href="{% url 'complaint_detail' c.id %}">{{ c.case_ref }}</a>
+          </td>
+          <td>{{ c.get_category_display }}</td>
+          <td>{{ c.title }}</td>
+          <td><span class="badge sv-badge-teal">{{ c.get_status_display }}</span></td>
+          <td class="small">
+            {% for a in c.assignments.all %}
+              {% if a.is_active %}<span class="badge bg-light text-dark border">{{ a.committee_member.display_alias }}</span>{% endif %}
+            {% empty %}
+              <span class="text-muted">Unassigned</span>
+            {% endfor %}
+          </td>
+          <td>
+            <form method="post" action="{% url 'admin_assign_complaint' %}" class="d-flex gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="complaint_id" value="{{ c.id }}">
+              {{ assign_form.committee_member }}
+              <button type="submit" class="btn btn-sm btn-sv-teal">Assign</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">No complaints submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Create & Manage Committee Accounts -->
+  <div class="col-lg-6">
+    <div class="sv-card mb-4">
+      <div class="sv-card-header">Create Committee / Admin Account</div>
+      <div class="card-body p-4">
+        <form method="post" action="{% url 'admin_create_user' %}">
+          {% csrf_token %}
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Username</label>
+              {{ create_user_form.username }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Safe Public Alias</label>
+              {{ create_user_form.display_alias }}
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Role</label>
+              {{ create_user_form.role }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Initial Password (min 10 chars)</label>
+              {{ create_user_form.password }}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sv-primary btn-sm">Create Account</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="sv-card">
+      <div class="sv-card-header">Committee Accounts</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>MFA</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ u.display_alias }}</div>
+                <div class="small text-muted font-monospace">{{ u.username }}</div>
+              </td>
+              <td><span class="badge sv-badge-navy">{{ u.get_role_display }}</span></td>
+              <td>
+                {% if u.is_mfa_enabled %}<span class="badge bg-success">Enrolled</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+              </td>
+              <td class="d-flex gap-1">
+                {% if u.pk != user.pk %}
+                <form method="post" action="{% url 'admin_toggle_role' u.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-xs btn-outline-primary btn-sm">Switch Role</button>
+                </form>
+                <form method="post" action="{% url 'admin_toggle_active' u.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-xs btn-outline-secondary btn-sm">{% if u.is_active %}Disable{% else %}Enable{% endif %}</button>
+                </form>
+                {% else %}
+                <span class="small text-muted">Current Admin</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Events -->
+  <div class="col-lg-6">
+    <div class="sv-card h-100">
+      <div class="sv-card-header">Recent Security Events</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Severity</th>
+              <th>Event</th>
+              <th>Details</th>
+              <th>Time (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for se in security_events %}
+            <tr>
+              <td>
+                <span class="badge {% if se.severity == 'CRITICAL' %}bg-danger{% elif se.severity == 'WARNING' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+                  {{ se.severity }}
+                </span>
+              </td>
+              <td class="font-monospace small">{{ se.event_type }}</td>
+              <td class="small">{{ se.description }}</td>
+              <td class="small text-muted">{{ se.created_at|date:"M d, H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No security events recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

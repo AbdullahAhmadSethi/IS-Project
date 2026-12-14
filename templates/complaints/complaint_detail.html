@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Case {{ complaint.case_ref }} — SafeVoice{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <span class="badge sv-badge-navy me-2">{{ complaint.case_ref }}</span>
+    <span class="badge sv-badge-teal">{{ complaint.get_category_display }}</span>
+  </div>
+  <a href="{% url 'committee_dashboard' %}" class="btn btn-sm btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sv-card mb-4">
+      <div class="sv-card-header d-flex justify-content-between align-items-center">
+        <span>Encrypted Complaint Details</span>
+        <span class="badge bg-secondary">{{ complaint.get_status_display }}</span>
+      </div>
+      <div class="card-body p-4">
+        <h4 class="fw-bold mb-2" style="color: var(--sv-navy);">{{ complaint.title }}</h4>
+        <p class="small text-muted mb-3">Submitted {{ complaint.created_at|date:"M d, Y H:i" }} UTC · Decrypted after server-side authorization</p>
+        <div class="p-3 rounded bg-light border mb-4" style="white-space: pre-wrap;">{{ decrypted_description }}</div>
+
+        <h6 class="fw-bold mb-3" style="color: var(--sv-navy);">Case Conversation</h6>
+        {% for resp in decrypted_responses %}
+          <div class="p-3 rounded mb-2 {% if resp.sender_type == 'COMMITTEE' %}sv-message-committee{% else %}sv-message-reporter{% endif %}">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <strong>{{ resp.author_alias }}</strong>
+              <span>{{ resp.created_at|date:"M d, Y H:i" }} UTC</span>
+            </div>
+            <div style="white-space: pre-wrap;">{{ resp.message }}</div>
+          </div>
+        {% empty %}
+          <p class="text-muted small">No messages exchanged yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sv-card mb-4">
+      <div class="sv-card-header">Update Status</div>
+      <div class="card-body p-4">
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="post_action" value="update_status">
+          {{ status_form.status }}
+          <button type="submit" class="btn btn-sv-primary">Update</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="sv-card mb-4">
+      <div class="sv-card-header">Send Encrypted Response</div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="post_action" value="add_response">
+          <div class="mb-3">{{ response_form.message }}</div>
+          <button type="submit" class="btn btn-sv-teal w-100">Encrypt &amp; Send Response</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="sv-card">
+      <div class="sv-card-header">Case Audit Trail (Watch the Watchers)</div>
+      <div class="list-group list-group-flush">
+        {% for ev in case_audit_events %}
+        <div class="list-group-item small">
+          <div class="d-flex justify-content-between">
+            <strong>#{{ ev.sequence_number }} · {{ ev.actor_alias }}</strong>
+            <span class="text-muted">{{ ev.timestamp|date:"M d, H:i" }}</span>
+          </div>
+          <div>{{ ev.get_action_display }} {% if not ev.success %}<span class="badge bg-danger">Blocked</span>{% endif %}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 205" role="img" aria-label="SafeVoice Logo">
+  <!-- Shield -->
+  <path d="M110 8 L166 25 V72 C166 108 141 133 110 146 C79 133 54 108 54 72 V25 Z"
+        fill="#FFFFFF" stroke="#102D50" stroke-width="4.5"/>
+  <path d="M110 16 L158 31 V71 C158 102 136 125 110 137 C84 125 62 102 62 71 V31 Z"
+        fill="#0B2340"/>
+  <!-- Speech bubble -->
+  <path d="M83 48 C83 43.5 86.5 40 91 40 H129 C133.5 40 137 43.5 137 48 V76 C137 80.5 133.5 84 129 84 H105 L91 96 V84 H91 C86.5 84 83 80.5 83 76 Z"
+        fill="#FFFFFF"/>
+  <!-- Wordmark: Safe (Navy) + Voice (Teal) -->
+  <text x="110" y="182" text-anchor="middle"
+        font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif"
+        font-size="34" font-weight="700" letter-spacing="-0.5">
+    <tspan fill="#102D50">Safe</tspan><tspan fill="#159F9B">Voice</tspan>
+  </text>
+  <!-- Teal accent bar -->
+  <rect x="28" y="195" width="164" height="5" rx="2.5" fill="#159F9B"/>
+</svg>

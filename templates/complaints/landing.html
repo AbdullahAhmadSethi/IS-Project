@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}SafeVoice — Anonymous, Tamper-Evident University Complaint System{% endblock %}
+{% block content %}
+<section class="sv-hero rounded-3 p-4 p-md-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-4 text-center">
+      <img src="{% static 'img/safevoice-logo.svg' %}" alt="SafeVoice Logo" class="img-fluid" style="max-width: 220px;">
+    </div>
+    <div class="col-lg-8">
+      <span class="badge sv-badge-teal mb-2 px-3 py-2">CS-353 Information Security · Anonymous Reporting</span>
+      <h1 class="fw-bold mb-3" style="color: var(--sv-navy);">Speak Up Safely. Verify Every Action.</h1>
+      <p class="lead text-muted mb-4">
+        SafeVoice lets students report harassment, bullying, and misconduct <strong>without creating an account or sharing personal identity details</strong>. Every sensitive record is encrypted at rest, and every committee action is recorded in a tamper-evident audit trail.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'submit_complaint' %}" class="btn btn-sv-primary btn-lg px-4">Submit Anonymous Complaint</a>
+        <a href="{% url 'track_complaint' %}" class="btn btn-sv-teal btn-lg px-4">Track Complaint &amp; Access History</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="sv-card h-100 p-4">
+      <h5 class="fw-bold mb-2" style="color: var(--sv-navy);">Confidentiality</h5>
+      <div class="sv-accent-bar mb-3"></div>
+      <p class="text-muted mb-0">
+        No names, emails, or registration numbers are collected. Descriptions and replies are encrypted with <strong>AES-256-GCM</strong>, and tracking codes are stored only as <strong>SHA-256</strong> hashes.
+      </p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sv-card h-100 p-4">
+      <h5 class="fw-bold mb-2" style="color: var(--sv-navy);">Watch the Watchers</h5>
+      <div class="sv-accent-bar mb-3"></div>
+      <p class="text-muted mb-0">
+        Every time a committee member opens your case, updates status, or replies, an <strong>HMAC-SHA256 chained audit event</strong> is recorded—and you can verify the chain yourself.
+      </p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sv-card h-100 p-4">
+      <h5 class="fw-bold mb-2" style="color: var(--sv-navy);">Strict Access Control</h5>
+      <div class="sv-accent-bar mb-3"></div>
+      <p class="text-muted mb-0">
+        Committee members are protected by <strong>TOTP Two-Factor Authentication</strong> and can only open complaints explicitly assigned to them, preventing IDOR attacks.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

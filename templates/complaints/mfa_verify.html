@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}MFA Verification — SafeVoice{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-6 col-lg-5">
+    <div class="sv-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <img src="{% static 'img/safevoice-mark.svg' %}" alt="SafeVoice" width="44" height="50" class="mb-2">
+        <h4 class="fw-bold mb-1" style="color: var(--sv-navy);">Two-Factor Verification</h4>
+        <p class="small text-muted mb-0">Signed in as <strong>{{ user.username }}</strong>. Enter your 6-digit authenticator code or a recovery code.</p>
+      </div>
+
+      {% if error_message %}
+        <div class="alert alert-danger">{{ error_message }}</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-4">
+          <label for="{{ form.code.id_for_label }}" class="form-label fw-semibold">Verification Code</label>
+          {{ form.code }}
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-sv-primary">Verify &amp; Enter Dashboard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Committee Dashboard — SafeVoice{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="color: var(--sv-navy);">Committee Dashboard</h3>
+    <p class="text-muted mb-0">Showing only cases explicitly assigned to <strong>{{ user.display_alias }}</strong>.</p>
+  </div>
+  {% if user.is_admin_role %}
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-sv-outline">Go to Admin Panel</a>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="sv-card">
+      <div class="sv-card-header">My Assigned Complaints</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Case Ref</th>
+              <th>Category</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in assigned_complaints %}
+            <tr>
+              <td class="font-monospace fw-semibold">{{ c.case_ref }}</td>
+              <td>{{ c.get_category_display }}</td>
+              <td>{{ c.title }}</td>
+              <td><span class="badge sv-badge-teal">{{ c.get_status_display }}</span></td>
+              <td class="small text-muted">{{ c.created_at|date:"M d, Y" }}</td>
+              <td class="text-end">
+                <a href="{% url 'complaint_detail' c.id %}" class="btn btn-sm btn-sv-primary">Open Case</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">No complaints are currently assigned to you.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="sv-card">
+      <div class="sv-card-header">My Recent Case Activity</div>
+      <div class="list-group list-group-flush">
+        {% for ev in my_history %}
+        <div class="list-group-item">
+          <div class="d-flex justify-content-between small">
+            <strong class="font-monospace">{{ ev.case_ref }}</strong>
+            <span class="text-muted">{{ ev.timestamp|date:"M d, H:i" }}</span>
+          </div>
+          <div class="small">{{ ev.get_action_display }}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small py-3">No recorded activity yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

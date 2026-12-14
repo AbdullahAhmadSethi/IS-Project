@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Security Demonstration — SafeVoice{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <span class="badge bg-warning text-dark mb-2">Development-Only Viva Demonstration</span>
+  <h3 class="fw-bold mb-1" style="color: var(--sv-navy);">Before &amp; After Security Demonstrations</h3>
+  <p class="text-muted mb-0">
+    Isolated simulations using fictional data to demonstrate how SafeVoice prevents 5 common attacks. Disabled automatically when <code>DEBUG=False</code> / <code>SAFEVOICE_ENABLE_SECURITY_DEMO=False</code>.
+  </p>
+</div>
+
+<div class="row g-4">
+  <!-- 1. IDOR -->
+  <div class="col-lg-6">
+    <div class="sv-card h-100 p-4">
+      <h5 class="fw-bold" style="color: var(--sv-navy);">1. IDOR (Broken Object-Level Access Control)</h5>
+      <p class="small text-muted">Committee Member B attempts to open a complaint assigned only to Committee Member A.</p>
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="demo_type" value="idor">
+        <button type="submit" class="btn btn-sm btn-sv-primary">Run IDOR Demo</button>
+      </form>
+      {% if demo_results.idor %}
+        <div class="small p-2 rounded bg-light border mb-2"><strong>Attack:</strong> {{ demo_results.idor.attack }}</div>
+        <div class="small p-2 rounded sv-alert-failed mb-2">{{ demo_results.idor.vulnerable }}</div>
+        <div class="small p-2 rounded sv-alert-verified">{{ demo_results.idor.protected }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 2. SQL Injection -->
+  <div class="col-lg-6">
+    <div class="sv-card h-100 p-4">
+      <h5 class="fw-bold" style="color: var(--sv-navy);">2. SQL Injection in Tracking Lookup</h5>
+      <p class="small text-muted">Attempts a classic SQL injection payload against an isolated SQLite demo vs SafeVoice ORM.</p>
+      <form method="post" class="mb-3 d-flex gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="demo_type" value="sqli">
+        <input type="text" name="sqli_payload" class="form-control form-control-sm font-monospace" value="' OR '1'='1">
+        <button type="submit" class="btn btn-sm btn-sv-primary text-nowrap">Run SQLi Demo</button>
+      </form>
+      {% if demo_results.sqli %}
+        <div class="small p-2 rounded bg-light border mb-2"><strong>Attack:</strong> {{ demo_results.sqli.attack }}</div>
+        <div class="small p-2 rounded sv-alert-failed mb-2">{{ demo_results.sqli.vulnerable }}</div>
+        <div class="small p-2 rounded sv-alert-verified">{{ demo_results.sqli.protected }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 3. Database Exposure -->
+  <div class="col-lg-6">
+    <div class="sv-card h-100 p-4">
+      <h5 class="fw-bold" style="color: var(--sv-navy);">3. Database Exposure (AES-256-GCM)</h5>
+      <p class="small text-muted">Compares plaintext storage with SafeVoice's AES-256-GCM ciphertext, fresh nonce, and tag verification.</p>
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="demo_type" value="db_exposure">
+        <button type="submit" class="btn btn-sm btn-sv-primary">Run Encryption Demo</button>
+      </form>
+      {% if demo_results.db_exposure %}
+        <div class="small p-2 rounded bg-light border mb-2"><strong>Attack:</strong> {{ demo_results.db_exposure.attack }}</div>
+        <div class="small p-2 rounded sv-alert-failed mb-2">{{ demo_results.db_exposure.vulnerable }}</div>
+        <div class="small p-2 rounded sv-alert-verified">{{ demo_results.db_exposure.protected }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 4. Audit Tampering -->
+  <div class="col-lg-6">
+    <div class="sv-card h-100 p-4">
+      <h5 class="fw-bold" style="color: var(--sv-navy);">4. Audit Log Tampering (Watch the Watchers)</h5>
+      <p class="small text-muted">Simulates editing an audit event in SQLite and verifies that the HMAC-SHA256 chain catches it.</p>
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="demo_type" value="audit_tamper">
+        <button type="submit" class="btn btn-sm btn-sv-primary">Run Tamper Demo</button>
+      </form>
+      {% if demo_results.audit_tamper %}
+        <div class="small p-2 rounded bg-light border mb-2"><strong>Attack:</strong> {{ demo_results.audit_tamper.attack }}</div>
+        <div class="small p-2 rounded sv-alert-failed mb-2">{{ demo_results.audit_tamper.vulnerable }}</div>
+        <div class="small p-2 rounded sv-alert-verified">{{ demo_results.audit_tamper.protected }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 5. Brute-Force Rate Limiting -->
+  <div class="col-lg-12">
+    <div class="sv-card p-4">
+      <h5 class="fw-bold" style="color: var(--sv-navy);">5. Tracking-Code Brute-Force Simulation</h5>
+      <p class="small text-muted">Simulates repeated invalid tracking-code lookups hitting SafeVoice's rate limiter.</p>
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="demo_type" value="bruteforce">
+        <button type="submit" class="btn btn-sm btn-sv-primary">Run Rate-Limit Demo</button>
+      </form>
+      {% if demo_results.bruteforce %}
+        <div class="small p-2 rounded bg-light border mb-2"><strong>Attack:</strong> {{ demo_results.bruteforce.attack }}</div>
+        <div class="small p-2 rounded sv-alert-failed mb-2">{{ demo_results.bruteforce.vulnerable }}</div>
+        <div class="small p-2 rounded sv-alert-verified">{{ demo_results.bruteforce.protected }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Audit Log Integrity Verification — SafeVoice{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="color: var(--sv-navy);">HMAC-SHA256 Audit Log Verification</h3>
+    <p class="text-muted mb-0">Verifies every chained event against the HMAC secret and the protected external checkpoint.</p>
+  </div>
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">Back to Admin Panel</a>
+</div>
+
+<div class="sv-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h5 class="fw-bold mb-1" style="color: var(--sv-navy);">Chain Status ({{ total_events }} events)</h5>
+      <p class="small text-muted mb-0">
+        Detects field edits, mid-chain deletions, reordering, and deletion of the latest audit events.
+      </p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sv-primary btn-lg">Verify Audit Log Integrity</button>
+    </form>
+  </div>
+
+  {% if verification_result %}
+    <div class="alert mt-4 mb-0 {% if verification_result.status == 'VERIFIED' %}sv-alert-verified{% else %}sv-alert-failed{% endif %}">
+      <h6 class="fw-bold mb-1">{{ verification_result.status }}</h6>
+      <div>{{ verification_result.message }}</div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="sv-card">
+  <div class="sv-card-header">Recent Chained Audit Events</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Seq #</th>
+          <th>Case Ref</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Result</th>
+          <th>Event HMAC (prefix)</th>
+          <th>Time (UTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in recent_events %}
+        <tr>
+          <td class="font-monospace fw-bold">#{{ ev.sequence_number }}</td>
+          <td class="font-monospace">{{ ev.case_ref }}</td>
+          <td>{{ ev.actor_alias }}</td>
+          <td>{{ ev.get_action_display }}</td>
+          <td>{% if ev.success %}<span class="badge bg-success">Allowed</span>{% else %}<span class="badge bg-danger">Blocked</span>{% endif %}</td>
+          <td class="font-monospace small text-muted">{{ ev.event_hash|slice:":16" }}...</td>
+          <td class="small">{{ ev.timestamp|date:"M d, H:i:s" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-3">No audit events recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

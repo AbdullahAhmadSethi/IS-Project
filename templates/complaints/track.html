@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Track Complaint &amp; Watch the Watchers — SafeVoice{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-12">
+    <div class="sv-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <img src="{% static 'img/safevoice-mark.svg' %}" alt="SafeVoice" width="26" height="30">
+          <h4 class="fw-bold mb-0" style="color: var(--sv-navy);">Anonymous Complaint Tracker</h4>
+        </div>
+        {% if complaint %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="clear">
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Look Up Another Code</button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if rate_limit_error %}
+        <div class="alert alert-danger">{{ rate_limit_error }}</div>
+      {% endif %}
+      {% if error_message %}
+        <div class="alert alert-danger">{{ error_message }}</div>
+      {% endif %}
+
+      {% if not complaint %}
+      <form method="post" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="lookup">
+        <div class="col-md-9">
+          <label for="{{ lookup_form.tracking_code.id_for_label }}" class="form-label fw-semibold">Enter Private Tracking Code</label>
+          {{ lookup_form.tracking_code }}
+        </div>
+        <div class="col-md-3 d-grid">
+          <button type="submit" class="btn btn-sv-primary">Track Complaint</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if complaint %}
+  <!-- Complaint Details & Two-Way Communication -->
+  <div class="col-lg-6">
+    <div class="sv-card h-100">
+      <div class="sv-card-header d-flex justify-content-between align-items-center">
+        <span>Case {{ complaint.case_ref }}</span>
+        <span class="badge sv-badge-navy">{{ complaint.get_status_display }}</span>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-2 small text-muted">
+          Category: <strong>{{ complaint.get_category_display }}</strong> · Submitted {{ complaint.created_at|date:"M d, Y H:i" }} UTC
+        </div>
+        <h5 class="fw-bold mb-3">{{ complaint.title }}</h5>
+        <div class="p-3 rounded bg-light border mb-4" style="white-space: pre-wrap;">{{ decrypted_description }}</div>
+
+        <h6 class="fw-bold mb-3" style="color: var(--sv-navy);">Encrypted Conversation</h6>
+        {% if decrypted_responses %}
+          <div class="d-flex flex-column gap-2 mb-4">
+            {% for resp in decrypted_responses %}
+              <div class="p-3 rounded {% if resp.sender_type == 'COMMITTEE' %}sv-message-committee{% else %}sv-message-reporter{% endif %}">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <strong>{{ resp.author_alias }}</strong>
+                  <span>{{ resp.created_at|date:"M d, Y H:i" }} UTC</span>
+                </div>
+                <div style="white-space: pre-wrap;">{{ resp.message }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-4">No committee responses yet.</p>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="reply">
+          <div class="mb-2">
+            <label for="{{ reply_form.message.id_for_label }}" class="form-label fw-semibold">Reply Anonymously</label>
+            {{ reply_form.message }}
+          </div>
+          <button type="submit" class="btn btn-sv-teal btn-sm">Send Encrypted Reply</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature Feature: Watch the Watchers -->
+  <div class="col-lg-6">
+    <div class="sv-card h-100">
+      <div class="sv-card-header d-flex justify-content-between align-items-center">
+        <span>Watch the Watchers — Access History</span>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="verify_history">
+          <button type="submit" class="btn btn-sm btn-sv-primary">Verify Access History</button>
+        </form>
+      </div>
+      <div class="card-body p-4">
+        <p class="small text-muted mb-3">
+          Every committee action on your complaint is chained with <strong>HMAC-SHA256</strong>. Viewing this page does not create an audit event.
+        </p>
+
+        {% if verification_result %}
+          <div class="alert {% if verification_result.status == 'VERIFIED' %}sv-alert-verified{% else %}sv-alert-failed{% endif %} mb-3">
+            <strong>{{ verification_result.status }}:</strong> {{ verification_result.message }}
+          </div>
+        {% endif %}
+
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Actor</th>
+                <th>Role</th>
+                <th>Action</th>
+                <th>Time (UTC)</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ev in access_history %}
+              <tr>
+                <td class="fw-semibold">{{ ev.actor_alias }}</td>
+                <td class="small text-muted">{{ ev.actor_role }}</td>
+                <td>{{ ev.get_action_display }}</td>
+                <td class="small">{{ ev.timestamp|date:"M d, H:i" }}</td>
+                <td>
+                  {% if ev.success %}
+                    <span class="badge bg-success">Allowed</span>
+                  {% else %}
+                    <span class="badge bg-danger">Blocked</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-3">
+                  No committee member has accessed this complaint yet.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

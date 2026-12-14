@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 136" role="img" aria-label="SafeVoice Shield">
+  <!-- Outer shield outline -->
+  <path d="M60 4 L112 20 V64 C112 97 89 120 60 132 C31 120 8 97 8 64 V20 Z"
+        fill="#FFFFFF" stroke="#102D50" stroke-width="4"/>
+  <!-- Inner navy shield -->
+  <path d="M60 11 L105 25 V63 C105 92 85 113 60 124 C35 113 15 92 15 63 V25 Z"
+        fill="#0B2340"/>
+  <!-- White speech bubble inside shield -->
+  <path d="M35 42 C35 37.5 38.5 34 43 34 H77 C81.5 34 85 37.5 85 42 V68 C85 72.5 81.5 76 77 76 H55 L42 87 V76 H43 C38.5 76 35 72.5 35 68 Z"
+        fill="#FFFFFF"/>
+</svg>

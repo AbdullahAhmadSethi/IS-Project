@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: safevoice
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn safevoice_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2"
+    healthCheckPath: "/health/"
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: SAFEVOICE_ENABLE_SECURITY_DEMO
+        value: "False"
+      - key: DATABASE_URL
+        sync: false
+      - key: SAFEVOICE_AES_KEY
+        sync: false
+      - key: SAFEVOICE_AUDIT_HMAC_KEY
+        sync: false

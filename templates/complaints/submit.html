@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Submit Anonymous Complaint — SafeVoice{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sv-card">
+      <div class="sv-card-header d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+          <img src="{% static 'img/safevoice-mark.svg' %}" alt="SafeVoice" width="24" height="28">
+          <span>Anonymous Complaint Submission</span>
+        </div>
+        <span class="badge sv-badge-teal">No Identity Collected</span>
+      </div>
+      <div class="card-body p-4">
+        <div class="alert alert-info border-0" style="background-color: var(--sv-teal-light); color: var(--sv-navy);">
+          <strong>Privacy Guarantee:</strong> Do not include your name, student ID, or email address. After submitting, you will receive a private tracking code shown <strong>once</strong>.
+        </div>
+
+        {% if rate_limit_error %}
+          <div class="alert alert-danger">{{ rate_limit_error }}</div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">Category</label>
+            {{ form.category }}
+            {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Complaint Title</label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-4">
+            <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Detailed Description</label>
+            {{ form.description }}
+            <div class="form-text">Encrypted immediately using AES-256-GCM before database storage.</div>
+            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'landing' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-sv-primary px-4">Encrypt &amp; Submit Complaint</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
