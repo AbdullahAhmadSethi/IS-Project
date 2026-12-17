@@ -1,6 +1,6 @@
-# SafeVoice — Anonymous, Tamper-Evident University Complaint Reporting System
+# SafeVoice An Anonymous, Tamper-Evident University Complaint Reporting System
 
-**CS-353 Information Security Semester Project**
+**Information Security Semester Project**
 
 SafeVoice is a full-stack Django web application that allows university students to report harassment, bullying, and misconduct **anonymously** without creating an account, track their case using a high-entropy private code, exchange encrypted messages with an assigned committee, and verify who accessed their complaint via **Watch the Watchers** (an HMAC-SHA256 chained audit log).
 
